@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulting Workbench — Interactive Frameworks Engine</title>
+<style>
+:root{
+  --bg:#f3f5f7;--panel:#fff;--ink:#18212b;--muted:#647180;--line:#dce2e8;
+  --accent:#2357d9;--accent2:#eaf0ff;--good:#16794b;--warn:#a05b00;--bad:#b42318;
+  --shadow:0 10px 30px rgba(21,35,55,.08);--radius:16px
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:#111827;color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{padding:0 10px 22px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand h1{font-size:18px;margin:0 0 6px}.brand p{font-size:12px;color:#aeb7c4;margin:0;line-height:1.45}
+.nav{display:grid;gap:6px;margin-top:18px}
+.nav button{border:0;background:transparent;color:#cbd3df;text-align:left;padding:11px 12px;border-radius:10px}
+.nav button:hover,.nav button.active{background:#243047;color:#fff}
+.nav small{display:block;color:#8793a5;margin-top:3px}
+.side-actions{margin-top:24px;display:grid;gap:8px}
+.side-actions button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:10px;padding:9px}
+.side-actions button:hover{background:#243047}
+main{min-width:0}
+.topbar{height:72px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.project-name{border:0;background:transparent;font-weight:750;font-size:17px;min-width:280px;padding:8px;border-radius:8px}
+.project-name:focus{outline:2px solid var(--accent2);background:#fff}
+.status{font-size:12px;color:var(--muted)}
+.content{padding:28px;max-width:1450px;margin:auto}
+.view{display:none}.view.active{display:block}
+.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
+.hero h2{margin:0 0 8px;font-size:27px}.hero p{margin:0;color:var(--muted);max-width:760px;line-height:1.55}
+.grid{display:grid;gap:18px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card h3{margin:0 0 7px;font-size:17px}.card h4{margin:16px 0 8px}.card p{color:var(--muted);line-height:1.5}
+label{display:block;font-size:12px;font-weight:700;color:#4b5868;margin:12px 0 5px}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid #cfd7e0;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink)}
+textarea{min-height:86px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid #c8d6ff;border-color:var(--accent)}
+.btn{border:0;border-radius:9px;padding:9px 13px;font-weight:700;background:var(--accent);color:white}
+.btn.secondary{background:#edf1f5;color:#253246}.btn.danger{background:#fff0ef;color:var(--bad)}.btn.small{font-size:12px;padding:6px 9px}
+.row{display:flex;gap:10px;align-items:center}.row.wrap{flex-wrap:wrap}.grow{flex:1}
+.kpi{padding:16px;border-radius:13px;background:#f8fafc;border:1px solid var(--line)}
+.kpi strong{display:block;font-size:28px;margin-top:6px}.kpi span{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:750;background:#edf1f5;color:#465264}
+.badge.good{background:#e8f6ef;color:var(--good)}.badge.warn{background:#fff3df;color:var(--warn)}.badge.bad{background:#ffebe9;color:var(--bad)}
+.router-result{padding:16px;border-radius:13px;background:var(--accent2);margin-top:14px}
+.router-result ol{margin:8px 0 0;padding-left:20px}.router-result li{margin:7px 0}
+.tree{overflow:auto;padding-bottom:10px}
+.tree ul{list-style:none;margin:0;padding-left:30px;position:relative}
+.tree ul:before{content:"";position:absolute;top:0;bottom:20px;left:13px;border-left:1px solid #b9c4d2}
+.tree li{position:relative;margin:10px 0}
+.tree li:before{content:"";position:absolute;left:-17px;top:24px;width:17px;border-top:1px solid #b9c4d2}
+.tree>ul{padding-left:0}.tree>ul:before,.tree>ul>li:before{display:none}
+.node{display:inline-block;min-width:260px;max-width:430px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.node-head{display:flex;gap:8px;align-items:center}.node-head input{font-weight:700;border:0;padding:4px}.node-head input:focus{outline:1px solid #cad6ee}
+.node-note{font-size:12px;color:var(--muted);margin:6px 4px}
+.node-actions{display:flex;gap:5px;margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#536071;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#f6f8fa}
+th,td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+td input,td select{padding:7px!important;min-width:70px}
+.score{font-weight:800;font-size:15px}
+.matrix-wrap{overflow:auto}
+.chart{height:440px;border:1px solid var(--line);border-radius:12px;background:
+linear-gradient(to right,transparent 49.85%,#cbd5e1 50%,transparent 50.15%),
+linear-gradient(to bottom,transparent 49.85%,#cbd5e1 50%,transparent 50.15%),#fafbfc;position:relative;overflow:hidden}
+.axis-label{position:absolute;font-size:11px;color:#6a7583;font-weight:700}
+.axis-label.top{top:8px;left:50%;transform:translateX(-50%)}.axis-label.bottom{bottom:8px;left:50%;transform:translateX(-50%)}
+.axis-label.left{left:8px;top:50%;transform:translateY(-50%) rotate(-90deg)}.axis-label.right{right:8px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.dot{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid white;box-shadow:0 2px 7px rgba(0,0,0,.2);transform:translate(-50%,50%)}
+.dot span{position:absolute;white-space:nowrap;left:13px;top:-5px;font-size:11px;font-weight:750;background:rgba(255,255,255,.9);padding:2px 4px;border-radius:4px}
+.empty{color:var(--muted);text-align:center;padding:28px;border:1px dashed #cfd7e0;border-radius:12px}
+.story-output{white-space:pre-wrap;line-height:1.65;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:18px;min-height:180px}
+.callout{border-left:4px solid var(--accent);background:#f5f8ff;padding:12px 14px;border-radius:0 10px 10px 0;color:#344055}
+.footer-note{font-size:12px;color:var(--muted);margin-top:18px}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.nav{grid-template-columns:repeat(2,1fr)}
+ .topbar{position:relative;padding:0 16px}.content{padding:18px}.grid.two,.grid.three{grid-template-columns:1fr}
+}
+@media print{
+ .sidebar,.topbar,.no-print{display:none!important}.app{display:block}.content{padding:0;max-width:none}.view{display:block!important;page-break-after:always}
+ .card{box-shadow:none;break-inside:avoid}.btn{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Consulting Workbench</h1>
+      <p>A local-first, interactive problem-solving engine. No server or external library required.</p>
+    </div>
+    <div class="nav" id="nav">
+      <button class="active" data-view="overview">Project setup<small>Frame and route the problem</small></button>
+      <button data-view="issue-tree">Issue tree<small>Decompose the problem</small></button>
+      <button data-view="decision">Decision matrix<small>Score strategic options</small></button>
+      <button data-view="priority">Impact × effort<small>Prioritize initiatives</small></button>
+      <button data-view="hypotheses">Hypothesis tracker<small>Manage evidence</small></button>
+      <button data-view="storyline">Storyline builder<small>Synthesize the answer</small></button>
+    </div>
+    <div class="side-actions no-print">
+      <button id="exportBtn">Export project JSON</button>
+      <button id="importBtn">Import project JSON</button>
+      <button id="printBtn">Print / Save PDF</button>
+      <button id="resetBtn">Reset project</button>
+      <input id="fileInput" class="hidden" type="file" accept="application/json">
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <input id="projectName" class="project-name" value="Untitled consulting project" aria-label="Project name">
+      <div class="status" id="saveStatus">Saved locally</div>
+    </header>
+
+    <div class="content">
+      <section id="overview" class="view active">
+        <div class="hero">
+          <div><h2>Frame the problem</h2><p>Start with the decision, not the framework. The router suggests a workflow, while every tool remains editable.</p></div>
+          <span class="badge">Local-first MVP</span>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h3>Project brief</h3>
+            <label>Decision to be made</label>
+            <textarea id="decisionQuestion" placeholder="e.g. How should we restore profitability in the Irish retail business over the next 18 months?"></textarea>
+            <label>Client / organization</label>
+            <input id="clientName" type="text" placeholder="Organization name">
+            <label>Success metric</label>
+            <input id="successMetric" type="text" placeholder="e.g. EBIT margin above 12% by FY2028">
+            <label>Key constraint</label>
+            <input id="constraint" type="text" placeholder="e.g. No store closures in the first 12 months">
+          </div>
+          <div class="card">
+            <h3>Framework router</h3>
+            <p>Choose the primary job. The engine recommends a sequence rather than forcing one named framework.</p>
+            <label>Primary objective</label>
+            <select id="objective">
+              <option value="diagnose">Diagnose a performance problem</option>
+              <option value="choose">Choose between strategic options</option>
+              <option value="prioritize">Prioritize initiatives</option>
+              <option value="enter">Assess a market entry</option>
+              <option value="transform">Plan a transformation</option>
+              <option value="story">Synthesize an existing analysis</option>
+            </select>
+            <label>Evidence maturity</label>
+            <select id="evidenceMaturity">
+              <option value="low">Early: mostly hypotheses</option>
+              <option value="medium">Mixed: some data and interviews</option>
+              <option value="high">Advanced: quantified evidence</option>
+            </select>
+            <button class="btn" id="routeBtn" style="margin-top:14px">Recommend workflow</button>
+            <div id="routerResult" class="router-result"></div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:18px">
+          <div class="kpi"><span>Issue-tree nodes</span><strong id="nodeCount">1</strong></div>
+          <div class="kpi"><span>Options assessed</span><strong id="optionCount">0</strong></div>
+          <div class="kpi"><span>Hypotheses resolved</span><strong id="resolvedCount">0</strong></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>How this differs from a template library</h3>
+          <div class="grid three">
+            <div><h4>Linked objects</h4><p>Hypotheses can refer to issue-tree branches, initiatives and recommendations instead of living on separate canvases.</p></div>
+            <div><h4>Calculation</h4><p>Weights, option scores, evidence confidence and priorities are calculated rather than merely arranged visually.</p></div>
+            <div><h4>Traceability</h4><p>The final storyline can be traced back to assumptions and evidence, with unresolved claims visible.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="issue-tree" class="view">
+        <div class="hero">
+          <div><h2>Issue tree</h2><p>Break the governing question into testable, non-overlapping branches. Mark each branch as open, supported or rejected.</p></div>
+          <button class="btn secondary no-print" id="loadProfitTree">Load profitability starter</button>
+        </div>
+        <div class="card">
+          <div class="callout">A branch is useful when it can be answered with evidence and would change the recommendation.</div>
+          <div class="tree" id="tree"></div>
+        </div>
+      </section>
+
+      <section id="decision" class="view">
+        <div class="hero">
+          <div><h2>Weighted decision matrix</h2><p>Compare options against explicit criteria. Weights are normalized automatically, so they do not need to total 100.</p></div>
+          <div class="row no-print"><button class="btn secondary" id="addCriterion">Add criterion</button><button class="btn" id="addOption">Add option</button></div>
+        </div>
+        <div class="card matrix-wrap" id="decisionTable"></div>
+        <div class="footer-note">Scores use a 1–5 scale. Delete an option or criterion by clearing its name and pressing “Clean empty rows.”</div>
+        <button class="btn secondary no-print" id="cleanMatrix" style="margin-top:10px">Clean empty rows</button>
+      </section>
+
+      <section id="priority" class="view">
+        <div class="hero">
+          <div><h2>Impact × effort portfolio</h2><p>Plot initiatives on a common scale. Use impact and effort from 1 to 10; higher on the chart means greater impact.</p></div>
+          <button class="btn no-print" id="addInitiative">Add initiative</button>
+        </div>
+        <div class="grid two">
+          <div class="card matrix-wrap" id="initiativeTable"></div>
+          <div class="card">
+            <div class="chart" id="priorityChart">
+              <div class="axis-label top">High impact</div><div class="axis-label bottom">Low impact</div>
+              <div class="axis-label left">Low effort</div><div class="axis-label right">High effort</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="hypotheses" class="view">
+        <div class="hero">
+          <div><h2>Hypothesis tracker</h2><p>Turn analysis into falsifiable statements. Confidence should move only when evidence changes.</p></div>
+          <button class="btn no-print" id="addHypothesis">Add hypothesis</button>
+        </div>
+        <div class="card matrix-wrap" id="hypothesisTable"></div>
+      </section>
+
+      <section id="storyline" class="view">
+        <div class="hero">
+          <div><h2>Executive storyline</h2><p>Use an SCQA structure, then pull in the highest-ranked option, top initiatives and unresolved evidence risks.</p></div>
+          <button class="btn no-print" id="generateStory">Generate draft</button>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <label>Situation</label><textarea id="situation" placeholder="Stable context the audience accepts"></textarea>
+            <label>Complication</label><textarea id="complication" placeholder="What changed or why action is required"></textarea>
+            <label>Question</label><textarea id="storyQuestion" placeholder="The decision the analysis must answer"></textarea>
+            <label>Answer / recommendation</label><textarea id="answer" placeholder="A specific, action-oriented answer"></textarea>
+          </div>
+          <div class="card">
+            <h3>Generated executive summary</h3>
+            <div class="story-output" id="storyOutput">Complete the project fields and select “Generate draft.”</div>
+            <button class="btn secondary no-print" id="copyStory" style="margin-top:12px">Copy summary</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY='consulting-workbench-v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const defaultState=()=>({
+ projectName:'Untitled consulting project', clientName:'', decisionQuestion:'', successMetric:'', constraint:'',
+ objective:'diagnose', evidenceMaturity:'low',
+ tree:{id:uid(),text:'What must be true to answer the governing question?',note:'',status:'open',children:[]},
+ criteria:[
+  {id:uid(),name:'Strategic impact',weight:40},
+  {id:uid(),name:'Feasibility',weight:30},
+  {id:uid(),name:'Speed to value',weight:30}
+ ],
+ options:[],
+ initiatives:[],
+ hypotheses:[],
+ storyline:{situation:'',complication:'',question:'',answer:''}
+});
+let state=loadState();
+
+function loadState(){
+ try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));return s&&s.tree?s:defaultState()}catch(e){return defaultState()}
+}
+function save(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+ const el=document.getElementById('saveStatus');el.textContent='Saved locally '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ renderKPIs();
+}
+function bind(id,key,group=null){
+ const el=document.getElementById(id);
+ const value=group?state[group][key]:state[key];
+ el.value=value||'';
+ el.addEventListener('input',()=>{ if(group) state[group][key]=el.value; else state[key]=el.value; save()});
+}
+function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function download(name,text,type='application/json'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)
+}
+function findNode(node,id){if(node.id===id)return node;for(const c of node.children||[]){const f=findNode(c,id);if(f)return f}return null}
+function deleteNode(node,id){node.children=(node.children||[]).filter(c=>c.id!==id);node.children.forEach(c=>deleteNode(c,id))}
+function countNodes(n){return 1+(n.children||[]).reduce((a,c)=>a+countNodes(c),0)}
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(b.dataset.view).classList.add('active');
+});
+
+bind('projectName','projectName');bind('clientName','clientName');bind('decisionQuestion','decisionQuestion');bind('successMetric','successMetric');bind('constraint','constraint');
+bind('situation','situation','storyline');bind('complication','complication','storyline');bind('storyQuestion','question','storyline');bind('answer','answer','storyline');
+document.getElementById('objective').value=state.objective;
+document.getElementById('evidenceMaturity').value=state.evidenceMaturity;
+document.getElementById('objective').onchange=e=>{state.objective=e.target.value;renderRouter();save()};
+document.getElementById('evidenceMaturity').onchange=e=>{state.evidenceMaturity=e.target.value;renderRouter();save()};
+
+const routes={
+ diagnose:['Frame the governing question','Build a driver-based issue tree','Convert priority branches into hypotheses','Collect evidence and update confidence','Synthesize the answer in the storyline builder'],
+ choose:['Define decision criteria and weights','Generate genuinely distinct options','Score options and test sensitivity','Identify implementation risks as hypotheses','Build a recommendation and roadmap'],
+ prioritize:['List candidate initiatives','Plot impact against effort','Use the decision matrix for close calls','Sequence quick wins and major bets','Track assumptions that could change the ranking'],
+ enter:['Decompose market attractiveness and ability to win','Create entry-mode options','Score options against economics, control and risk','Prioritize due-diligence questions','Build an entry thesis and no-go conditions'],
+ transform:['Define target outcome and constraints','Break the transformation into value levers','Prioritize initiatives by impact and effort','Track dependencies and hypotheses','Create a sequenced executive roadmap'],
+ story:['Identify the single governing question','Review strongest and weakest evidence','Select the answer and supporting reasons','Structure situation, complication, question and answer','Make unresolved risks explicit']
+};
+function renderRouter(){
+ const steps=routes[state.objective]||routes.diagnose;
+ const maturity={low:'Begin with broad hypotheses and cheap tests.',medium:'Quantify the highest-value branches first.',high:'Stress-test assumptions and decision sensitivity.'}[state.evidenceMaturity];
+ document.getElementById('routerResult').innerHTML='<strong>Suggested sequence</strong><ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><small>'+maturity+'</small>';
+}
+document.getElementById('routeBtn').onclick=renderRouter;
+
+function renderTree(){
+ function nodeHTML(n,root=false){
+  const children=(n.children||[]).map(c=>'<li>'+nodeHTML(c)+'</li>').join('');
+  return `<div class="node">
+   <div class="node-head">
+    <input value="${esc(n.text)}" data-node-text="${n.id}" aria-label="Node text">
+    <span class="badge ${n.status==='supported'?'good':n.status==='rejected'?'bad':'warn'}">${esc(n.status)}</span>
+   </div>
+   <input class="node-note" value="${esc(n.note||'')}" placeholder="Evidence needed or finding" data-node-note="${n.id}">
+   <div class="node-actions no-print">
+    <button class="btn small secondary" data-add-child="${n.id}">+ Branch</button>
+    <select data-node-status="${n.id}" style="width:auto;padding:5px">
+     <option ${n.status==='open'?'selected':''}>open</option><option ${n.status==='supported'?'selected':''}>supported</option><option ${n.status==='rejected'?'selected':''}>rejected</option>
+    </select>
+    ${root?'':`<button class="btn small danger" data-delete-node="${n.id}">Delete</button>`}
+   </div>
+  </div>${children?'<ul>'+children+'</ul>':''}`;
+ }
+ document.getElementById('tree').innerHTML='<ul><li>'+nodeHTML(state.tree,true)+'</li></ul>';
+ document.querySelectorAll('[data-node-text]').forEach(el=>el.oninput=()=>{findNode(state.tree,el.dataset.nodeText).text=el.value;save()});
+ document.querySelectorAll('[data-node-note]').forEach(el=>el.oninput=()=>{findNode(state.tree,el.dataset.nodeNote).note=el.value;save()});
+ document.querySelectorAll('[data-node-status]').forEach(el=>el.onchange=()=>{findNode(state.tree,el.dataset.nodeStatus).status=el.value;renderTree();save()});
+ document.querySelectorAll('[data-add-child]').forEach(el=>el.onclick=()=>{findNode(state.tree,el.dataset.addChild).children.push({id:uid(),text:'New testable branch',note:'',status:'open',children:[]});renderTree();save()});
+ document.querySelectorAll('[data-delete-node]').forEach(el=>el.onclick=()=>{deleteNode(state.tree,el.dataset.deleteNode);renderTree();save()});
+}
+document.getElementById('loadProfitTree').onclick=()=>{
+ state.tree={id:uid(),text:'How can profitability be improved?',note:'',status:'open',children:[
+  {id:uid(),text:'Increase revenue',note:'Revenue = price × volume × mix',status:'open',children:[
+   {id:uid(),text:'Improve realized price',note:'Test price elasticity and discount leakage',status:'open',children:[]},
+   {id:uid(),text:'Grow volume',note:'Test acquisition, retention and distribution',status:'open',children:[]},
+   {id:uid(),text:'Improve mix',note:'Test product, channel and customer mix',status:'open',children:[]}]},
+  {id:uid(),text:'Reduce cost',note:'Separate structural from temporary savings',status:'open',children:[
+   {id:uid(),text:'Reduce variable cost',note:'COGS, logistics and service cost',status:'open',children:[]},
+   {id:uid(),text:'Reduce fixed cost',note:'Overhead, footprint and complexity',status:'open',children:[]}]}]};
+ renderTree();save();
+};
+
+function matrixScore(o){
+ const total=state.criteria.reduce((a,c)=>a+(Number(c.weight)||0),0)||1;
+ return state.criteria.reduce((a,c)=>a+((Number(o.scores?.[c.id])||0)*(Number(c.weight)||0)/total),0);
+}
+function renderDecision(){
+ let html='<table><thead><tr><th>Option</th>'+state.criteria.map(c=>`<th><input value="${esc(c.name)}" data-crit-name="${c.id}"><div class="row"><span>Weight</span><input type="number" min="0" value="${c.weight}" data-crit-weight="${c.id}"></div></th>`).join('')+'<th>Weighted score</th></tr></thead><tbody>';
+ if(!state.options.length) html+=`<tr><td colspan="${state.criteria.length+2}"><div class="empty">Add strategic options to begin scoring.</div></td></tr>`;
+ state.options.forEach(o=>{
+  o.scores=o.scores||{};
+  html+=`<tr><td><input value="${esc(o.name)}" data-opt-name="${o.id}" placeholder="Option name"></td>`+
+  state.criteria.map(c=>`<td><input type="number" min="1" max="5" step="1" value="${o.scores[c.id]||3}" data-score="${o.id}|${c.id}"></td>`).join('')+
+  `<td class="score">${matrixScore(o).toFixed(2)}</td></tr>`;
+ });
+ html+='</tbody></table>';
+ document.getElementById('decisionTable').innerHTML=html;
+ document.querySelectorAll('[data-crit-name]').forEach(el=>el.oninput=()=>{state.criteria.find(x=>x.id===el.dataset.critName).name=el.value;save()});
+ document.querySelectorAll('[data-crit-weight]').forEach(el=>el.oninput=()=>{state.criteria.find(x=>x.id===el.dataset.critWeight).weight=Number(el.value);renderDecision();save()});
+ document.querySelectorAll('[data-opt-name]').forEach(el=>el.oninput=()=>{state.options.find(x=>x.id===el.dataset.optName).name=el.value;save()});
+ document.querySelectorAll('[data-score]').forEach(el=>el.oninput=()=>{const [oid,cid]=el.dataset.score.split('|');state.options.find(x=>x.id===oid).scores[cid]=Number(el.value);renderDecision();save()});
+}
+document.getElementById('addCriterion').onclick=()=>{const c={id:uid(),name:'New criterion',weight:20};state.criteria.push(c);state.options.forEach(o=>(o.scores||(o.scores={}))[c.id]=3);renderDecision();save()};
+document.getElementById('addOption').onclick=()=>{const scores={};state.criteria.forEach(c=>scores[c.id]=3);state.options.push({id:uid(),name:'New option',scores});renderDecision();save()};
+document.getElementById('cleanMatrix').onclick=()=>{const removed=new Set(state.criteria.filter(c=>!c.name.trim()).map(c=>c.id));state.criteria=state.criteria.filter(c=>c.name.trim());state.options=state.options.filter(o=>o.name.trim());state.options.forEach(o=>removed.forEach(id=>delete o.scores[id]));renderDecision();save()};
+
+function renderInitiatives(){
+ let html='<table><thead><tr><th>Initiative</th><th>Impact</th><th>Effort</th><th>Owner</th><th></th></tr></thead><tbody>';
+ if(!state.initiatives.length)html+='<tr><td colspan="5"><div class="empty">Add initiatives to build the portfolio.</div></td></tr>';
+ state.initiatives.forEach(i=>html+=`<tr>
+ <td><input value="${esc(i.name)}" data-i-name="${i.id}"></td>
+ <td><input type="number" min="1" max="10" value="${i.impact}" data-i-impact="${i.id}"></td>
+ <td><input type="number" min="1" max="10" value="${i.effort}" data-i-effort="${i.id}"></td>
+ <td><input value="${esc(i.owner||'')}" data-i-owner="${i.id}"></td>
+ <td><button class="btn small danger no-print" data-i-del="${i.id}">×</button></td></tr>`);
+ html+='</tbody></table>';document.getElementById('initiativeTable').innerHTML=html;
+ const chart=document.getElementById('priorityChart');chart.querySelectorAll('.dot').forEach(x=>x.remove());
+ state.initiatives.forEach(i=>{const d=document.createElement('div');d.className='dot';d.style.left=(5+(Math.max(1,Math.min(10,i.effort))-1)*10)+'%';d.style.bottom=(5+(Math.max(1,Math.min(10,i.impact))-1)*10)+'%';d.innerHTML='<span>'+esc(i.name)+'</span>';chart.appendChild(d)});
+ ['name','impact','effort','owner'].forEach(k=>document.querySelectorAll(`[data-i-${k}]`).forEach(el=>el.oninput=()=>{const i=state.initiatives.find(x=>x.id===el.dataset['i'+k[0].toUpperCase()+k.slice(1)]);i[k]=k==='name'||k==='owner'?el.value:Number(el.value);renderInitiatives();save()}));
+ document.querySelectorAll('[data-i-del]').forEach(el=>el.onclick=()=>{state.initiatives=state.initiatives.filter(x=>x.id!==el.dataset.iDel);renderInitiatives();save()});
+}
+document.getElementById('addInitiative').onclick=()=>{state.initiatives.push({id:uid(),name:'New initiative',impact:7,effort:5,owner:''});renderInitiatives();save()};
+
+function renderHypotheses(){
+ let html='<table><thead><tr><th>Hypothesis</th><th>Evidence / test</th><th>Confidence %</th><th>Status</th><th>Owner</th><th></th></tr></thead><tbody>';
+ if(!state.hypotheses.length)html+='<tr><td colspan="6"><div class="empty">Add a falsifiable hypothesis and define the evidence that would resolve it.</div></td></tr>';
+ state.hypotheses.forEach(h=>html+=`<tr>
+ <td><textarea data-h-text="${h.id}">${esc(h.text)}</textarea></td>
+ <td><textarea data-h-evidence="${h.id}">${esc(h.evidence||'')}</textarea></td>
+ <td><input type="number" min="0" max="100" value="${h.confidence}" data-h-confidence="${h.id}"></td>
+ <td><select data-h-status="${h.id}"><option ${h.status==='open'?'selected':''}>open</option><option ${h.status==='supported'?'selected':''}>supported</option><option ${h.status==='rejected'?'selected':''}>rejected</option></select></td>
+ <td><input value="${esc(h.owner||'')}" data-h-owner="${h.id}"></td>
+ <td><button class="btn small danger no-print" data-h-del="${h.id}">×</button></td></tr>`);
+ html+='</tbody></table>';document.getElementById('hypothesisTable').innerHTML=html;
+ ['text','evidence','confidence','status','owner'].forEach(k=>document.querySelectorAll(`[data-h-${k}]`).forEach(el=>{
+  const fn=()=>{const id=el.dataset['h'+k[0].toUpperCase()+k.slice(1)];const h=state.hypotheses.find(x=>x.id===id);h[k]=k==='confidence'?Number(el.value):el.value;save()};
+  el[k==='status'?'onchange':'oninput']=fn;
+ }));
+ document.querySelectorAll('[data-h-del]').forEach(el=>el.onclick=()=>{state.hypotheses=state.hypotheses.filter(x=>x.id!==el.dataset.hDel);renderHypotheses();save()});
+}
+document.getElementById('addHypothesis').onclick=()=>{state.hypotheses.push({id:uid(),text:'We believe that…',evidence:'This would be supported if…',confidence:50,status:'open',owner:''});renderHypotheses();save()};
+
+function generateStory(){
+ const ranked=[...state.options].sort((a,b)=>matrixScore(b)-matrixScore(a));
+ const topInits=[...state.initiatives].sort((a,b)=>(b.impact/b.effort)-(a.impact/a.effort)).slice(0,3);
+ const unresolved=state.hypotheses.filter(h=>h.status==='open').sort((a,b)=>b.confidence-a.confidence).slice(0,3);
+ const s=state.storyline;
+ const lines=[];
+ if(s.situation)lines.push('SITUATION\n'+s.situation);
+ if(s.complication)lines.push('COMPLICATION\n'+s.complication);
+ lines.push('QUESTION\n'+(s.question||state.decisionQuestion||'Define the governing question.'));
+ let answer=s.answer;
+ if(!answer&&ranked.length)answer=`Prioritize ${ranked[0].name}, which currently has the highest weighted score (${matrixScore(ranked[0]).toFixed(2)} / 5).`;
+ lines.push('ANSWER\n'+(answer||'State the recommendation.'));
+ if(topInits.length)lines.push('PRIORITY ACTIONS\n'+topInits.map((x,i)=>`${i+1}. ${x.name} — impact ${x.impact}/10, effort ${x.effort}/10`).join('\n'));
+ if(unresolved.length)lines.push('EVIDENCE RISKS\n'+unresolved.map(x=>`• ${x.text} (${x.confidence}% confidence)`).join('\n'));
+ if(state.successMetric)lines.push('SUCCESS MEASURE\n'+state.successMetric);
+ if(state.constraint)lines.push('CONSTRAINT\n'+state.constraint);
+ document.getElementById('storyOutput').textContent=lines.join('\n\n');
+}
+document.getElementById('generateStory').onclick=generateStory;
+document.getElementById('copyStory').onclick=async()=>{await navigator.clipboard.writeText(document.getElementById('storyOutput').textContent);document.getElementById('copyStory').textContent='Copied';setTimeout(()=>document.getElementById('copyStory').textContent='Copy summary',1200)};
+
+function renderKPIs(){
+ document.getElementById('nodeCount').textContent=countNodes(state.tree);
+ document.getElementById('optionCount').textContent=state.options.length;
+ document.getElementById('resolvedCount').textContent=state.hypotheses.filter(h=>h.status!=='open').length;
+}
+document.getElementById('exportBtn').onclick=()=>download((state.projectName||'consulting-project').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json',JSON.stringify(state,null,2));
+document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();location.reload()}catch(err){alert('That file is not a valid project JSON.')}};r.readAsText(f)
+};
+document.getElementById('printBtn').onclick=()=>window.print();
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset this project? This cannot be undone unless you exported it.')){state=defaultState();save();location.reload()}};
+
+renderRouter();renderTree();renderDecision();renderInitiatives();renderHypotheses();renderKPIs();
+</script>
+</body>
+</html>
